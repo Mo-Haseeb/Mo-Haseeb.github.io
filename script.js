@@ -213,7 +213,26 @@
 
     if (filtered.length === 0) {
       skillsGrid.innerHTML = '';
-      if (skillsEmpty) skillsEmpty.hidden = false;
+      if (skillsEmpty) {
+        const globalMatches = query
+          ? SKILLS.filter((s) => s.name.toLowerCase().includes(query) || s.label.toLowerCase().includes(query)).length
+          : 0;
+        if (activeSkillFilter !== 'all' && globalMatches > 0) {
+          skillsEmpty.innerHTML = `No matches in this category. <button type="button" id="reset-skill-filter" style="background:none;border:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer;">Show ${globalMatches} match${globalMatches === 1 ? '' : 'es'} across all skills</button>`;
+          skillsEmpty.querySelector('#reset-skill-filter')?.addEventListener('click', () => {
+            activeSkillFilter = 'all';
+            skillTabs?.querySelectorAll('.tab-btn').forEach((b) => {
+              const active = b.getAttribute('data-filter') === 'all';
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-selected', String(active));
+            });
+            renderSkills();
+          });
+        } else {
+          skillsEmpty.textContent = 'No skills match your search query.';
+        }
+        skillsEmpty.hidden = false;
+      }
       return;
     }
 
